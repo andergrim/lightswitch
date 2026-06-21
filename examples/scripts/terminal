@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "Switching terminal to $1"
