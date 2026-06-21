@@ -290,7 +290,7 @@ func (a *app) activate(name string, prio *int) error {
 	existing := activeByName(entries, name)
 	if existing != nil {
 		if prio == nil {
-			a.logger.Printf("%s is already active", name)
+			fmt.Fprintf(a.stdout, "%s is already active\n", name)
 			return nil
 		}
 		if err := os.Remove(filepath.Join(a.activeDir(), existing.fileName)); err != nil {
@@ -309,7 +309,7 @@ func (a *app) activate(name string, prio *int) error {
 	if err := os.Symlink(scriptPath, filepath.Join(a.activeDir(), linkName)); err != nil {
 		return fmt.Errorf("activate %s: %w", name, err)
 	}
-	a.logger.Printf("activated %s as %s", name, linkName)
+	fmt.Fprintf(a.stdout, "activated %s as %s\n", name, linkName)
 	return nil
 }
 
@@ -329,7 +329,7 @@ func (a *app) deactivate(name string) error {
 			if err := os.Remove(filepath.Join(a.activeDir(), entry.fileName)); err != nil {
 				return fmt.Errorf("deactivate %s: %w", name, err)
 			}
-			a.logger.Printf("deactivated %s", name)
+			fmt.Fprintf(a.stdout, "deactivated %s\n", name)
 			return nil
 		}
 	}
@@ -356,7 +356,7 @@ func (a *app) renumber() error {
 			return fmt.Errorf("renumber %s: %w", entry.fileName, err)
 		}
 	}
-	a.logger.Printf("renumbered active scripts")
+	fmt.Fprintln(a.stdout, "renumbered active scripts")
 	return nil
 }
 

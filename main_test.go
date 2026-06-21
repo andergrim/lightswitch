@@ -73,6 +73,8 @@ func TestResolveModePersistsState(t *testing.T) {
 
 func TestActivateDeactivateAndRenumber(t *testing.T) {
 	a := testApp(t)
+	var stdout bytes.Buffer
+	a.stdout = &stdout
 	writeExecutable(t, filepath.Join(a.scriptsDir(), "terminal"), "echo terminal\n")
 	writeExecutable(t, filepath.Join(a.scriptsDir(), "editor"), "echo editor\n")
 
@@ -117,6 +119,20 @@ func TestActivateDeactivateAndRenumber(t *testing.T) {
 	want = []string{"25-terminal"}
 	if !reflect.DeepEqual(names, want) {
 		t.Fatalf("active names after deactivate = %v, want %v", names, want)
+	}
+
+	gotOutput := stdout.String()
+	for _, wantLine := range []string{
+		"activated terminal as 20-terminal\n",
+		"activated editor as 10-editor\n",
+		"terminal is already active\n",
+		"activated terminal as 30-terminal\n",
+		"renumbered active scripts\n",
+		"deactivated editor\n",
+	} {
+		if !strings.Contains(gotOutput, wantLine) {
+			t.Fatalf("stdout missing %q in:\n%s", wantLine, gotOutput)
+		}
 	}
 }
 
