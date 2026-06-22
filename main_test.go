@@ -136,6 +136,27 @@ func TestActivateDeactivateAndRenumber(t *testing.T) {
 	}
 }
 
+func TestActivateRejectsNonExecutableScript(t *testing.T) {
+	a := testApp(t)
+	scriptPath := filepath.Join(a.scriptsDir(), "terminal")
+	if err := os.WriteFile(scriptPath, []byte("#!/bin/sh\necho terminal\n"), 0o644); err != nil {
+		t.Fatalf("write script: %v", err)
+	}
+
+	err := a.activate("terminal", nil)
+	if err == nil {
+		t.Fatal("expected non-executable script error")
+	}
+	if !strings.Contains(err.Error(), "not executable") {
+		t.Fatalf("error = %q, want not executable", err)
+	}
+
+	names := activeNames(t, a.activeDir())
+	if len(names) != 0 {
+		t.Fatalf("active names = %v, want none", names)
+	}
+}
+
 func TestExecuteScriptsInPriorityOrder(t *testing.T) {
 	a := testApp(t)
 	outPath := filepath.Join(a.configDir, "out")

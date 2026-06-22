@@ -282,6 +282,9 @@ func (a *app) activate(name string, prio *int) error {
 	if info.IsDir() {
 		return fmt.Errorf("script %s is a directory", name)
 	}
+	if info.Mode().Perm()&0o111 == 0 {
+		return fmt.Errorf("script %s is not executable", name)
+	}
 
 	entries, err := readActiveEntries(a.activeDir())
 	if err != nil {
